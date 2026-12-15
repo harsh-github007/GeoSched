@@ -34,6 +34,41 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(sum(x['rejected'] for x in r['sites'].values()),1)
         self.assertEqual(r['not_arrived'],1)
         self.assertEqual(sum(x['completed']+x['running']+x['queued']+x['rejected'] for x in r['sites'].values()),r['arrived_jobs'])
+    def test_partial_tick_clips_energy_without_releasing_job(self):
+        job = self.job(duration=6)
+        short = self.run_sim([job], horizon=7)['sites']['cheap']
+        full = self.run_sim([job], horizon=10)['sites']['cheap']
+        self.assertEqual((short['completed'], short['running']), (0, 1))
+        self.assertEqual((full['completed'], full['running']), (1, 0))
+        self.assertAlmostEqual(short['energy_j'], full['energy_j'] * 7/10)
+        self.assertEqual(short['cpu_seconds'], 3.5)
+
+    def test_arrivals_wait_for_a_dispatch_tick_and_exclude_cutoff(self):
+        jobs = [self.job('a', arrival=4), self.job('b', arrival=6), self.job('c', arrival=7)]
+        for policy in ('local', 'geosched'):
+            for cutoff in (5, 7, 10):
+                run = self.run_sim(jobs, horizon=cutoff, scheduler=policy)
+                sites = list(run['sites'].values())
+                arrived = sum(job.arrival_s < cutoff for job in jobs)
+                self.assertEqual(run['arrived_jobs'], arrived)
+                self.assertEqual(run['not_arrived'], 3 - arrived)
+                self.assertEqual(sum(s['arrived'] for s in sites), arrived)
+                self.assertEqual(sum(s['completed']+s['running']+s['queued']+s['rejected']
+                                     for s in sites), arrived)
+                self.assertEqual(run['sites']['expensive']['queued'], arrived - int(cutoff > 5))
+                self.assertEqual(sum(s['started'] for s in sites), int(cutoff > 5))
+
+    def test_invalid_window_or_capacity_cannot_emit_nonfinite_results(self):
+        for bad in (float('nan'), float('inf')):
+            with self.assertRaises(ValueError):
+                self.run_sim([], horizon=bad)
+            with self.assertRaises(ValueError):
+                self.run_sim([], nodes={'cheap': [(1, bad)]})
+            with self.assertRaises(ValueError):
+                Settings(cores_per_normalized_cpu=bad)
+            with self.assertRaises(ValueError):
+                job_cost(1, 0.5, bad, self.profiles('cheap', 0))
+
     def test_cost_units_and_cooling_boundaries(self):
         p=Profile('x',20,100)
         s=Settings(dynamic_w_per_core=1000,cores_per_normalized_cpu=1)

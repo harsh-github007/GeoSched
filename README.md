@@ -31,6 +31,12 @@ python3 -m simulator.run --trace your-trace.json --full-capacity \
 
 This selects five days and Table IV node capacities. Pass `--settings settings.json` to override power constants, supply temperature or time intervals; the complete settings and input fingerprint are recorded in every result. This command accepts your own prepared inputs. The committed results remain a synthetic demonstration; no full experiment starts automatically.
 
+## Check the cutoff
+
+Count arrivals from time zero up to, but excluding, the end of the window. A job that arrives after the last dispatch waits at its origin. A completion counts when the release tick occurs, including a tick exactly at the cutoff. For example, a six-second job that starts at time zero still runs at second seven. It completes at second ten with the default five-second step. Only seven seconds of energy enter a seven-second run.
+
+For each policy, sum the site counts for completed, running, queued and rejected jobs. This total must equal `arrived_jobs`. Add `not_arrived` to recover `input_jobs`. Check these counts before you compare costs.
+
 ## Browser model
 
 ```bash
