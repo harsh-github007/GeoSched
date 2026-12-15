@@ -48,7 +48,8 @@ class Site:
     def __init__(self, name, nodes):
         self.name = name
         self.capacity = [tuple(n) for n in nodes]
-        if not nodes or any(cpu <= 0 or mem < 0 for cpu, mem in nodes):
+        if not nodes or any(not math.isfinite(cpu) or not math.isfinite(mem) or
+                            cpu <= 0 or mem < 0 for cpu, mem in nodes):
             raise ValueError('invalid nodes')
         self.total_cpu = sum(cpu for cpu,_ in nodes)
         self.free = [list(n) for n in nodes]
@@ -65,7 +66,7 @@ def simulate(jobs, node_map, profile_at, horizon_s, scheduler='geosched', settin
     predicted duration supplied by caller, no data-transfer cost, no cross-site retry.
     Snapshot infeasibility falls back to the local queue, never silently drops work.
     """
-    if scheduler not in ('geosched','local') or horizon_s <= 0:
+    if scheduler not in ('geosched','local') or not math.isfinite(horizon_s) or horizon_s <= 0:
         raise ValueError('invalid scheduler/horizon')
     sites = {name:Site(name,nodes) for name,nodes in node_map.items()}
     jobs = sorted(jobs, key=lambda j:(j.arrival_s,j.id))
@@ -126,9 +127,19 @@ def simulate(jobs, node_map, profile_at, horizon_s, scheduler='geosched', settin
             site.stats['cost_usd'] += (it+cooling)*profile.price_usd_mwh/3.6e9
             site.stats['cpu_seconds'] += max(0.,site.busy_cpu)*interval
         t += settings.step_s
-    # Jobs completing exactly at the observation boundary count as completed.
-    for end,_,name,*_ in running:
-        if end <= horizon_s:sites[name].stats['completed'] += 1
+    # A partial final tick clips energy but cannot release a job early.
+    if t == horizon_s:
+        for end,_,name,*_ in running:
+            if end <= horizon_s:
+                sites[name].stats['completed'] += 1
+    # Count arrivals before the cutoff, even if another scheduling tick
+    # would be needed to route them. Keep those jobs queued at their origin.
+    while cursor < len(jobs) and jobs[cursor].arrival_s < horizon_s:
+        job = jobs[cursor]
+        site = sites[job.origin]
+        site.stats['arrived'] += 1
+        site.queue.append(job)
+        cursor += 1
     output = {}
     for name,site in sites.items():
         output[name] = dict(site.stats,queued=len(site.queue),running=site.stats['started']-site.stats['completed'],

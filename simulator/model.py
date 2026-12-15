@@ -11,9 +11,10 @@ class Settings:
     step_s: int = 5
     share_s: int = 300
     def __post_init__(self):
-        if self.step_s <= 0 or self.share_s <= 0 or self.share_s % self.step_s:
+        if (type(self.step_s) is not int or type(self.share_s) is not int or
+                self.step_s <= 0 or self.share_s <= 0 or self.share_s % self.step_s):
             raise ValueError('share_s must be a positive multiple of step_s')
-        if not all(math.isfinite(x) for x in (self.static_w_per_core,self.dynamic_w_per_core,self.supply_c)) or min(self.static_w_per_core, self.dynamic_w_per_core) < 0 or self.cores_per_normalized_cpu <= 0:
+        if not all(math.isfinite(x) for x in (self.static_w_per_core,self.dynamic_w_per_core,self.supply_c)) or min(self.static_w_per_core, self.dynamic_w_per_core) < 0 or type(self.cores_per_normalized_cpu) is not int or self.cores_per_normalized_cpu <= 0:
             raise ValueError('invalid power or core settings')
 
 @dataclass(frozen=True)
@@ -39,7 +40,8 @@ def overhead(profile, settings=Settings()):
 
 def job_cost(cpu, utilization, duration_s, profile, settings=Settings()):
     """Incremental placement cost (Eq. 9–10); idle power is accounted once site-wide."""
-    if cpu < 0 or duration_s < 0 or not 0 <= utilization <= 1:
+    if (not math.isfinite(cpu) or not math.isfinite(duration_s) or
+            cpu < 0 or duration_s < 0 or not 0 <= utilization <= 1):
         raise ValueError('invalid job power inputs')
     dynamic_w = cpu * settings.cores_per_normalized_cpu * settings.dynamic_w_per_core * utilization
     return dynamic_w * duration_s * (1 + overhead(profile, settings)) * profile.price_usd_mwh / 3.6e9
