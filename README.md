@@ -43,7 +43,11 @@ For each policy, sum the site counts for completed, running, queued and rejected
 npm test
 ```
 
-The browser prices a single hypothetical job using the paper's incremental-cost equations and lets you choose latency class, origin and site availability. It is an explanatory model, separate from the task-level Python simulator. The year chart uses the weekly figure-derived CSVs in `data/`. The site presents paper results separately from generated synthetic demo results.
+Open [the local site](http://localhost:4175/) after starting the HTTP server above. The site uses native ES modules and needs no build step. The map and playground share one job. Pick a site on the map to change the origin, step through the weeks or change the job settings. The highlighted site is the placement after applying workload class and availability. If no site qualifies, the job queues locally. The reset button restores the original example.
+
+The browser estimates the incremental cost of one hypothetical job. Only the task-level Python simulator checks individual machines and counts whole-site idle power. The year chart and its accessible table use the weekly figure-derived profiles in `data/`. Synthetic results come from `results/demo.json`. Cost and energy comparisons are shown only when both policies finish the entire workload.
+
+The map uses [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) public-domain land data. Its arcs illustrate placement choices, not measured network paths. DM Sans and Newsreader are provided under the SIL Open Font License, and Tabler Icons under the MIT License. Fonts, icons, licenses and Chart.js are served locally from `assets/vendor/`.
 
 ## Original reference source
 

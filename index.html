@@ -3,144 +3,233 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoSched, Explained</title>
+  <meta name="description" content="Route a cloud job across five data centers and compare electricity and cooling costs with GeoSched. Explore the IEEE 2023 paper and an independent simulator.">
+  <meta name="theme-color" content="#fafbf7">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GeoSched, Explained">
-  <meta property="og:description" content="An interactive explainer of 'Reducing Cloud Workload Costs in Geographically Distributed Data Centers with GeoSched' (IEEE 2023): send each job to the data center where power and cooling are cheapest right now.">
+  <meta property="og:description" content="Where should a cloud job run? Explore GeoSched through five data centers and a year of electricity prices and temperatures.">
   <meta property="og:url" content="https://harsh-github007.github.io/GeoSched/">
-  <meta property="og:image" content="https://harsh-github007.github.io/GeoSched/assets/og.png?v=2">
+  <meta property="og:image" content="https://harsh-github007.github.io/GeoSched/assets/og.png?v=3">
+  <meta property="og:image:alt" content="GeoSched estimates the cost of a cloud job at five sites and routes it from Singapore to Oregon.">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <title>GeoSched, Explained</title>
-  <meta name="description" content="An interactive explainer of 'Reducing Cloud Workload Costs in Geographically Distributed Data Centers with GeoSched' (IEEE 2023): send each job to the data center where power and cooling are cheapest right now.">
-  <meta name="theme-color" content="#0b0b0c">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23145d45'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2.5'/><path d='M8 16h16M16 8c-4 5-4 11 0 16M16 8c4 5 4 11 0 16' stroke='white' stroke-width='1.6' fill='none'/></svg>">
+  <link rel="preload" href="assets/vendor/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/vendor/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/studio.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff4400'/><circle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='2.5'/><path d='M8 16h16M16 8c-4 5-4 11 0 16M16 8c4 5 4 11 0 16' stroke='white' stroke-width='1.6' fill='none'/></svg>">
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#playground">Skip to job controls</a>
   <nav class="nav" aria-label="Sections">
     <div class="wrap">
-      <a class="brand" href="#top"><i></i>GeoSched, explained</a>
-      <div class="links">
-        <a href="#playground">Place a job</a><a href="#how">How it works</a><a href="#results">Paper & experiments</a>
+      <a class="brand" href="#top">
+        <i><svg aria-hidden="true"><use href="assets/vendor/icons.svg#world"/></svg></i>
+        <span>GeoSched<span class="brand-tail">, explained</span></span>
+      </a>
+      <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Navigation menu">
+        <svg aria-hidden="true"><use href="assets/vendor/icons.svg#menu-2"/></svg>
+        <svg aria-hidden="true"><use href="assets/vendor/icons.svg#x"/></svg>
+      </button>
+      <div class="links" id="links">
+        <a href="#playground">Place a job</a>
+        <a href="#year">Yearly trends</a>
+        <a href="#how">How it works</a>
+        <a href="#results">Paper &amp; experiments</a>
       </div>
-      <a class="cta" href="paper/preprint.pdf" target="_blank" rel="noopener">Read the paper</a>
+      <a class="btn paper" href="paper/preprint.pdf" target="_blank" rel="noopener">
+        Read the paper <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg>
+      </a>
     </div>
   </nav>
-
-  <header class="hero" id="top">
+  <header class="hero">
     <div class="wrap">
-      <span class="label">DISTRIBUTED SYSTEMS · IEEE 2023</span>
-      <h1>Compare workload costs<br><em>across five data centers.</em></h1>
-      <p class="lede">Electricity prices change. Cooling costs change. GeoSched sends flexible jobs to the data center where the two add up to less.</p><p class="byline">Vishnuvajjhula Pranav Sai & Harsh Raj <span>Paper-informed implementation · Interactive research studio</span></p>
-      <div class="hero-links">
-        <a class="btn primary" href="#playground">Place a job →</a>
-        <a class="btn" href="paper/preprint.pdf" target="_blank" rel="noopener">Read paper (PDF)</a>
-        <a class="btn" href="https://github.com/harsh-github007/GeoSched">Code on GitHub</a>
+      <div class="hero-copy">
+        <div class="eyebrow">Distributed systems <span>/</span> IEEE 2023</div>
+        <h1>Where should <em>this job run?</em></h1>
+        <p class="lede">GeoSched compares electricity and cooling costs across five data centers to find the cheapest place to run a flexible cloud job.</p>
+        <div class="actions">
+          <a class="btn primary" href="#playground">Place a job <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-down"/></svg></a>
+          <a class="btn" href="https://github.com/harsh-github007/GeoSched">
+            <svg aria-hidden="true"><use href="assets/vendor/icons.svg#brand-github"/></svg> View on GitHub
+          </a>
+        </div>
       </div>
-      <aside class="routing-preview"><div class="routing-title"><span class="label">ONE JOB, FIVE INCREMENTAL COSTS</span><span>Week of 15 Jan 2013</span></div><div class="job-ticket"><span>128 cores</span><span>25% utilisation</span><span>12 hours</span></div><div id="heroSites" aria-live="polite">Loading site costs…</div><p>Dynamic compute + its cooling × electricity price</p><a href="#playground">Change the week or workload ↗</a></aside>
-      <div class="trace-strip"><span><b>5 sec</b> simulation time step</span><span><b>5</b> geographically distributed sites</span><span><b>5 min</b> resource sharing interval</span><a href="#results">Inspect paper & source ↗</a></div>
-
+      <figure class="preview" aria-label="Job placement across five data centers">
+        <div class="world" id="world">
+          <canvas aria-hidden="true"></canvas>
+          <svg class="routes" aria-hidden="true" viewBox="0 0 1000 500" preserveAspectRatio="none"></svg>
+          <div id="pins"></div>
+        </div>
+        <figcaption>
+          <div class="week-control" role="group" aria-label="Preview week">
+            <button id="prev" aria-label="Previous week" disabled><svg aria-hidden="true"><use href="assets/vendor/icons.svg#chevron-left"/></svg></button>
+            <span id="previewDate">15 Jan 2013</span>
+            <button id="next" aria-label="Next week" disabled><svg aria-hidden="true"><use href="assets/vendor/icons.svg#chevron-right"/></svg></button>
+          </div>
+          <span id="route" aria-live="polite" aria-atomic="true">Loading prices…</span>
+        </figcaption>
+      </figure>
     </div>
+    <noscript>Enable JavaScript to place a job and explore the chart. The paper and model description are available below.</noscript>
   </header>
-
   <main>
-    <section class="block" id="problem">
+    <section class="playground" id="playground" aria-labelledby="playTitle">
       <div class="wrap">
-        <div class="head"><span class="label">The problem</span>
-          <div><h2>Data centers pay for power twice: to compute, then to cool.</h2></div></div>
-        <div class="prose" style="margin-left:auto;max-width:880px">
-          <p>Cloud providers run data centers around the world. Each one pays its <b>local electricity price</b>, and each one has to remove the heat its servers make. Cooling can take <b>up to half</b> of a data center's energy.</p>
-          <p>How much cooling costs depends on the weather. When it is cool outside, a site can blow <b>outside air</b> through the servers, which adds only 5–17% to the power bill. When it is hot, it has to run <b>chillers</b>, which add about a third.</p>
-          <p>So the same job costs a different amount in Singapore than in Oregon, and a different amount in January than in July. <b>GeoSched</b> is a scheduler that uses this: it sends each job that can wait a little to the site where running it costs least.</p>
+        <div class="section-head">
+          <h2 id="playTitle">Job playground</h2>
+          <button class="reset" id="reset" type="button" disabled>
+            <svg aria-hidden="true"><use href="assets/vendor/icons.svg#restore"/></svg> Reset<span> defaults</span>
+          </button>
         </div>
-      </div>
-    </section>
-
-    <section class="block" id="playground">
-      <div class="wrap">
-        <div class="head"><span class="label">Playground</span>
-          <div><h2>Pick a week and a job. See where it goes.</h2>
-            <p class="intro">This one-job illustration uses the paper’s incremental-cost equations and weekly figure-derived profiles. Availability is a simplified toggle; the Python simulator checks individual tasks against machine CPU and memory. The cost includes cooling: <b>outside air</b> below 65°F (Table V), <b>chillers</b> above it (Eq. 7).</p></div></div>
-        <div class="panel">
-          <div class="inputs">
-            <label>Week of 2013 = <span class="val" id="wVal"></span><input id="w" type="range" min="0" max="52" step="1" value="2"></label>
-            <label>Job size = <span class="val" id="cVal"></span><input id="c" type="range" min="1" max="7" step="1" value="4"></label>
-            <label>CPU utilisation = <span class="val" id="uVal"></span><input id="u" type="range" min="5" max="100" step="5" value="25"></label>
-            <label>Running time = <span class="val" id="hVal"></span><input id="h" type="range" min="1" max="72" step="1" value="12"></label>
+        <p class="error" id="dataError" role="alert" hidden>Weekly profiles could not load. <a href="">Reload the page</a> to try again.</p>
+        <div class="workspace pane" id="workspace">
+          <fieldset class="settings" id="settings" disabled>
+            <legend class="sr">Workload settings</legend>
+            <h3><svg aria-hidden="true"><use href="assets/vendor/icons.svg#adjustments-horizontal"/></svg> Workload</h3>
+            <div class="sliders">
+              <label>Week of 2013 <span aria-hidden="true" id="wVal">15 Jan</span><input id="w" type="range" min="0" max="52" step="1" value="2"></label>
+              <label>Job size <span aria-hidden="true" id="cVal">128 cores</span><input id="c" type="range" min="0" max="7" step="1" value="4"></label>
+              <label>CPU utilisation <span aria-hidden="true" id="uVal">25%</span><input id="u" type="range" min="5" max="100" step="5" value="25"></label>
+              <label>Running time <span aria-hidden="true" id="hVal">12 hours</span><input id="h" type="range" min="1" max="72" step="1" value="12"></label>
+            </div>
+            <div class="policies">
+              <label>Workload class
+                <select id="jobClass">
+                  <option value="0">Batch</option>
+                  <option value="2">Latency-sensitive</option>
+                </select>
+              </label>
+              <label>Arrival site
+                <select id="origin">
+                  <option>Iowa</option><option>Oregon</option><option selected>Singapore</option><option>Chile</option><option>Finland</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <div class="ranking">
+            <h3><svg aria-hidden="true"><use href="assets/vendor/icons.svg#server"/></svg> Data center costs</h3>
+            <table class="sites">
+              <caption class="sr">Estimated cost for this job, ranked lowest first. Toggle availability to exclude or include a site.</caption>
+              <thead>
+                <tr><th scope="col">Data center</th><th scope="col">Electricity</th><th scope="col">Cooling</th><th scope="col">Job cost</th><th scope="col">Available</th></tr>
+              </thead>
+              <tbody id="sites"></tbody>
+            </table>
+            <p id="siteNote" role="status" aria-atomic="true">Loading weekly profiles…</p>
           </div>
-          <div class="policy-controls"><label>Workload class<select id="jobClass"><option value="0">Batch · may move</option><option value="2">Latency-sensitive · stays local</option></select></label><label>Arrival site<select id="origin"><option >Iowa</option><option >Oregon</option><option selected>Singapore</option><option >Chile</option><option >Finland</option></select></label></div><fieldset class="availability"><legend>Shared availability · uncheck a site to exclude it from placement</legend><label><input type="checkbox" class="siteAvailable" value="Iowa" checked>Iowa</label><label><input type="checkbox" class="siteAvailable" value="Oregon" checked>Oregon</label><label><input type="checkbox" class="siteAvailable" value="Singapore" checked>Singapore</label><label><input type="checkbox" class="siteAvailable" value="Chile" checked>Chile</label><label><input type="checkbox" class="siteAvailable" value="Finland" checked>Finland</label></fieldset>
-          <div id="sites" class="sites"></div>
-          <p class="result" id="siteNote"></p>
         </div>
+        <details class="assumptions">
+          <summary>How are these costs calculated?</summary>
+          <p>This estimate uses equations 9 and 10 from the paper. Multiply the number of cores by 12.5 watts, CPU utilisation and hours to get the job’s compute energy. Add the cooling overhead, convert watt-hours to megawatt-hours and multiply by the site’s electricity price.</p>
+          <p>The controls use 2013 weekly profiles estimated from paper figures, with the MISO West average for Iowa’s electricity price. Availability is a switch here. The <a href="https://github.com/harsh-github007/GeoSched/tree/main/simulator">Python simulator</a> checks each task against available CPU and memory on individual machines and counts idle power once per site.</p>
+        </details>
       </div>
     </section>
 
-    <section class="block" id="year">
+    <section id="year" class="block" aria-labelledby="yearTitle">
       <div class="wrap">
-        <div class="head"><span class="label">The year</span>
-          <div><h2>The cheapest site changes with the seasons.</h2>
-            <p class="intro">Weekly figures for 2013. "All-in cost" is the power price times one plus the cooling overhead: what one MWh of computing really costs at that site.</p></div></div>
-        <div class="panel">
-          <div class="chips" role="group" aria-label="Measure" id="yearChips">
-            <button class="chip" data-m="effective" aria-pressed="true">All-in cost ($/MWh)</button>
-            <button class="chip" data-m="price" aria-pressed="false">Power price ($/MWh)</button>
-            <button class="chip" data-m="temp" aria-pressed="false">Temperature (°F)</button>
+        <h2 id="yearTitle">When does the cheapest site change?</h2>
+        <p class="intro">Compare 53 weekly estimates from 2013. The all-in rate includes the electricity needed to cool the servers for every megawatt-hour of computing.</p>
+        <div class="pane trends">
+          <div class="chips" role="group" aria-label="Chart measure" id="yearChips">
+            <button class="chip" data-m="effective" aria-pressed="true">All-in cost</button>
+            <button class="chip" data-m="price" aria-pressed="false">Power price</button>
+            <button class="chip" data-m="temp" aria-pressed="false">Temperature</button>
           </div>
-          <div class="chart"><canvas id="yearChart" aria-label="Weekly values for five data centers"></canvas></div>
-          <p class="result" id="yearNote"></p>
+          <div class="chart"><canvas id="yearChart" role="img" aria-label="Weekly values for the five sites. The data table follows."></canvas></div>
+          <div class="series" id="series" role="group" aria-label="Show or hide a site on the chart"></div>
+          <p class="insight" id="yearNote"></p>
+          <details class="data-view">
+            <summary>View weekly data</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Weekly data">
+              <table id="yearData"><caption></caption><thead></thead><tbody></tbody></table>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="block" id="how">
-      <div class="wrap">
-        <div class="head"><span class="label">How it works</span>
-          <div><h2>Three steps for every job.</h2></div></div>
-        <div class="grid3">
-          <div class="card3"><span class="num">01</span><h3>Profile every site</h3><p>At five-second ticks, jobs arrive and complete. Every five minutes, sites publish snapshots of the CPU and memory available on each machine.</p></div>
-          <div class="card3"><span class="num">02</span><h3>Price the job everywhere</h3><p>Use predicted duration to price the extra compute power and cooling at each feasible site (Eqs. 9–10). Whole-site energy also counts idle power once.</p></div>
-          <div class="card3 hi"><span class="num">03</span><h3>Send it to the cheapest</h3><p>Classes 0–1 choose the cheapest feasible snapshot. Classes 2–3 stay local. Reserve every task atomically; stale availability can cause queuing. The model does not guarantee an SLA.</p></div>
+    <section class="block" id="how" aria-labelledby="howTitle">
+      <div class="wrap method">
+        <div id="problem">
+          <h2 id="howTitle">How GeoSched works</h2>
+          <p class="intro">Servers use electricity to compute, then use more to stay cool. Below 65°F, outside air adds 5–17% to the model’s power use. At 65°F and above, chillers add about 31%.</p>
+          <p class="intro">Local weather and electricity prices can make the same job cheaper thousands of miles away.</p>
         </div>
+        <ol class="steps">
+          <li><h3>Check capacity</h3><p>The simulator processes arrivals and completions every five seconds. Sites share each machine’s available CPU and memory every five minutes.</p></li>
+          <li><h3>Compare feasible sites</h3><p>For each site with enough capacity, GeoSched estimates the extra electricity and cooling costs over the job’s predicted runtime.</p></li>
+          <li><h3>Place the job or queue it</h3><p>Batch jobs (classes 0–1) can move to the cheapest eligible site. Latency-sensitive jobs (classes 2–3) stay local. The scheduler reserves all tasks together. If capacity has changed, the job may have to wait.</p></li>
+        </ol>
       </div>
     </section>
 
-    <section class="block" id="results">
+    <section class="block" id="results" aria-labelledby="resultsTitle">
       <div class="wrap">
-        <div class="head"><span class="label">Results</span>
-          <div><h2>GeoSched against running every job locally.</h2>
-            <p class="intro">The paper compares GeoSched with <b>DumbSched</b>, which runs every job where it arrives. Six 5-day simulations, starting on the 15th of January, March, May, July, September and November.</p></div></div>
-        <div class="pair"><div class="card"><span class="cap">Paper · reported operating cost</span><div class="big">−11.7%</div><p class="muted small">The published study compares GeoSched with running jobs locally.</p></div><div class="card good"><span class="cap">Paper · reported energy</span><div class="big">−8.2%</div><p class="muted small">These are reported paper values, not a new run of the source below.</p></div></div>
-        <div class="panel" id="rerun"><span class="label">NEW IMPLEMENTATION · SYNTHETIC DEMONSTRATION</span><h3>Same workload. Different placement.</h3><p class="intro">Compare local placement with GeoSched using the new task-level simulator. This small example uses 500 synthetic jobs, eight machines per site and one-hour windows. It is not a Google-trace reproduction.</p><div class="chips" id="demoMonths" aria-label="Demonstration month"></div><div id="demoStatus" role="status">Loading the saved demonstration…</div><div class="table-scroll"><table class="demo-table"><thead><tr><th>Site</th><th>Local cost</th><th>GeoSched cost</th><th>Local energy</th><th>GeoSched energy</th><th>GeoSched completed</th></tr></thead><tbody id="demoRows"></tbody></table></div><div class="evidence-note" id="demoAccounting"></div><div class="evidence-note"><b>What this example can establish</b><p>It demonstrates scheduling and accounting under documented assumptions. It cannot validate the paper’s reported savings. Costs include idle power; all queues, running jobs and rejections are reported. No constants were tuned to match 11.7%.</p></div><div class="hero-links"><a class="btn primary" href="results/demo.json" download>Download experiment data</a><a class="btn" href="https://github.com/harsh-github007/GeoSched/tree/main/simulator">Inspect the new engine ↗</a></div></div>
-        <div class="model-doc"><h3>Follow the experiment from input to result.</h3><details><summary>1. Prepare a trace</summary><p>Provide successful jobs with arrival time, actual duration, an independently estimated duration, scheduling class and each task’s CPU/memory requests. Keep Google’s failed and killed jobs out. The bundled upstream one-day aggregate traces cannot recover individual task sizes without an extra approximation.</p></details><details><summary>2. Match the paper’s experiment</summary><p>Five sites use Table IV’s heterogeneous machine configurations. Use five-day windows starting at midnight on January 15, March 15, May 15, July 15, September 15 and November 15. Resource state is shared every 300 seconds, with five-second simulation steps.</p></details><details><summary>3. Inspect assumptions</summary><p>The paper omits some constants and policies. Default power constants, 20°C supply air, FIFO queues, first-fit packing and weekly profiles are declared assumptions. The runtime prediction is supplied as an input; the demo uses a fixed estimate. Data-transfer cost, node shutdown and enforceable SLA deadlines are excluded.</p></details><details><summary>4. Check comparable work</summary><p>Compare identical input jobs. Check completed, queued, running and rejected counts before interpreting savings. Integrate static and dynamic IT power plus cooling over the same observation window. Jobs continuing beyond that window remain marked running.</p></details><div class="hero-links"><a class="btn" href="https://github.com/harsh-github007/GeoSched/blob/main/MODEL.md">Equations, assumptions & trace schema ↗</a><a class="btn" href="https://github.com/harsh-github007/GeoSched/blob/main/README.md">Run locally ↗</a><a class="btn" href="https://bitbucket.org/anirudhnair/geosched/src/util/">Historical reference implementation ↗</a></div></div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="wrap">
-        <div class="head"><span class="label">Why it matters</span><div></div></div>
-        <p class="quote">Location can reduce operating cost. <em>Where</em> it runs decides what it costs, and the answer changes every season.</p>
-        <p class="muted" style="max-width:760px">Limits: the model covers server and cooling power, not the cost of moving data between sites, and it uses weekly averages for price and temperature. The paper names renewable energy, data transfer and richer service-level agreements as next steps. The new simulator makes its own assumptions visible; numerical reproduction remains unverified.</p>
-        <div class="hero-links">
-          <a class="btn primary" href="paper/preprint.pdf" target="_blank" rel="noopener">Read paper (PDF)</a>
-          <a class="btn" href="https://ieeexplore.ieee.org/document/10307394" target="_blank" rel="noopener">IEEE Xplore ↗</a>
-          <a class="btn" href="https://github.com/harsh-github007/GeoSched">Run the simulator</a>
+        <div class="study">
+          <div>
+            <h2 id="resultsTitle">What the paper found</h2>
+            <p class="intro">Vishnuvajjhula Pranav Sai and Harsh Raj compared GeoSched with DumbSched, which runs every job at its arrival site. Their 2023 paper reports these reductions across six five-day simulations.</p>
+            <div class="actions">
+              <a class="btn" href="paper/preprint.pdf" target="_blank" rel="noopener">Read the preprint (PDF) <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+              <a class="text-link" href="https://ieeexplore.ieee.org/document/10307394" target="_blank" rel="noopener">IEEE Xplore <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+            </div>
+          </div>
+          <dl class="stats">
+            <div><dt>Operating cost</dt><dd>−11.7%</dd></div>
+            <div><dt>Energy use</dt><dd>−8.2%</dd></div>
+          </dl>
+        </div>
+        <div class="pane experiment" id="rerun">
+          <h3>Synthetic experiment</h3>
+          <p class="intro">This independent simulator runs 500 synthetic jobs on eight machines per site for one hour. It uses a different workload from the paper’s Google trace and cannot validate the published savings.</p>
+          <div class="chips" id="demoMonths" role="group" aria-label="Demonstration month"></div>
+          <p id="demoStatus" role="status">Loading the saved experiment…</p>
+          <div class="tables" id="demoTables" hidden>
+            <p id="demoSummary" aria-live="polite"></p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Job counts by policy">
+              <table>
+                <caption>Job counts at the end of the hour</caption>
+                <thead><tr><th>Policy</th><th>Completed</th><th>Running</th><th>Queued</th><th>Rejected</th><th>Arrived</th></tr></thead>
+                <tbody id="demoAccounting"></tbody>
+              </table>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Costs, energy and completed jobs by site">
+              <table>
+                <caption>Site totals including idle power</caption>
+                <thead><tr><th>Site</th><th>Local cost</th><th>GeoSched cost</th><th>Local energy</th><th>GeoSched energy</th><th>GeoSched completed</th></tr></thead>
+                <tbody id="demoRows"></tbody>
+                <tfoot id="demoTotals"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="results/demo.json" download="geosched-demo.json"><svg aria-hidden="true"><use href="assets/vendor/icons.svg#download"/></svg> Download data</a>
+            <a class="text-link" href="https://github.com/harsh-github007/GeoSched/tree/main/simulator">Explore the simulator <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+          </div>
+        </div>
+        <div class="documentation">
+          <h3>Running your own experiment</h3>
+          <details><summary>Prepare a trace</summary><p>Include successful jobs with arrival time, actual and independently estimated duration, scheduling class, utilisation and CPU and memory requests for each task. Exclude failed and killed jobs. Aggregate job traces lack the individual task sizes needed to check machine capacity.</p></details>
+          <details><summary>Match the paper’s settings</summary><p>Use the machine configurations from Table IV at each of the five sites. Start five-day runs at midnight on the 15th of January, March, May, July, September and November. Share resource snapshots every 300 seconds and use five-second time steps.</p></details>
+          <details><summary>Check assumptions and limits</summary><p>Default power constants, 20°C supply air, first-in-first-out queues and first-fit packing are independent modeling choices. The demo uses a fixed prediction for runtime. The model uses weekly averages and excludes data transfer costs, network delays, node shutdown and enforceable service deadlines.</p></details>
+          <details><summary>Compare equal workloads</summary><p>Use identical input jobs and observation windows. Compare completed, running, queued and rejected jobs before interpreting cost differences. Count idle power once and include compute and cooling energy only up to the cutoff.</p></details>
+          <div class="actions">
+            <a class="text-link" href="https://github.com/harsh-github007/GeoSched/blob/main/MODEL.md">Model and trace format <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+            <a class="text-link" href="https://github.com/harsh-github007/GeoSched/blob/main/README.md">Run locally <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+            <a class="text-link" href="https://bitbucket.org/anirudhnair/geosched/src/44a629e3fd173c71fe0f1d285d79d354bfd772bb/">Historical implementation <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up-right"/></svg></a>
+          </div>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="wrap foot">
-    <span>Vishnuvajjhula Pranav Sai and Harsh Raj · IEEE 2023. Independent implementation and explainer by Harsh Raj. Historical source: Anirudh Jayakumar.</span>
-    <a href="https://github.com/harsh-github007">github.com/harsh-github007</a>
+  <footer class="wrap">
+    <p>Independent implementation and explainer by <a href="https://github.com/harsh-github007">Harsh Raj</a>. Historical source by Anirudh Jayakumar.<br>Map data from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+    <a class="text-link" href="#top">Back to top <svg aria-hidden="true"><use href="assets/vendor/icons.svg#arrow-up"/></svg></a>
   </footer>
-
-  <script src="assets/vendor/chart.umd.js"></script>
+  <script defer src="assets/vendor/chart.umd.js"></script>
   <script type="module" src="assets/app.js"></script>
-<script src="assets/studio.js"></script>
 </body>
 </html>
